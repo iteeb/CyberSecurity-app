@@ -1,0 +1,168 @@
+<div class="page-header">
+    <h2>Gestion des utilisateurs</h2>
+    <button class="btn-primary" type="button" (click)="openAdd()">
+        <i class="pi pi-plus"></i> Ajouter
+    </button>
+</div>
+
+@if (showForm()) {
+<form class="user-form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="form-header">
+        <h3>{{ editingId() !== null ? 'Modifier un utilisateur' : 'Ajouter un utilisateur' }}</h3>
+        <button type="button" class="close-btn" aria-label="Fermer le formulaire" (click)="closeForm()">
+            ×
+        </button>
+    </div>
+
+    <div class="form-grid">
+        <div class="field">
+            <label for="fullName">Nom complet</label>
+            <input id="fullName" class="field-control" type="text" formControlName="fullName" />
+            @if (form.controls.fullName.touched && form.controls.fullName.invalid) {
+            <small class="field-error">
+                @if (form.controls.fullName.hasError('required')) {
+                Nom obligatoire
+                } @else if (form.controls.fullName.hasError('minlength')) {
+                2 caractères minimum
+                } @else {
+                100 caractères maximum
+                }
+            </small>
+            }
+        </div>
+
+        <div class="field">
+            <label for="email">Email</label>
+            <input id="email" class="field-control" type="email" placeholder="nom@domaine.tn" formControlName="email" />
+            @if (form.controls.email.touched && form.controls.email.invalid) {
+            <small class="field-error">
+                @if (form.controls.email.hasError('required')) {
+                Email obligatoire
+                } @else if (form.controls.email.hasError('taken')) {
+                Cet email est déjà utilisé
+                } @else {
+                Email invalide
+                }
+            </small>
+            }
+        </div>
+
+        <div class="field">
+            <label for="password">
+                {{ editingId() === null ? 'Mot de passe' : 'Nouveau mot de passe' }}
+            </label>
+            <div class="input-wrap">
+                <input id="password" class="field-control has-toggle" [type]="showPassword() ? 'text' : 'password'"
+                    formControlName="password" autocomplete="new-password" />
+                <button type="button" class="toggle-btn" (click)="togglePassword()">
+                    {{ showPassword() ? 'Masquer' : 'Voir' }}
+                </button>
+            </div>
+            @if (form.controls.password.touched && form.controls.password.invalid) {
+            <small class="field-error">
+                @if (form.controls.password.hasError('required')) {
+                Mot de passe obligatoire
+                } @else if (form.controls.password.hasError('minlength')) {
+                8 caractères minimum
+                } @else {
+                128 caractères maximum
+                }
+            </small>
+            }
+            @if (editingId() === null) {
+            <small class="field-hint">Mot de passe provisoire à communiquer (jamais envoyé par email).</small>
+            } @else {
+            <small class="field-hint">Laisser vide pour garder le mot de passe actuel.</small>
+            }
+        </div>
+
+        <div class="field">
+            <label for="role">Rôle</label>
+            <select id="role" class="field-control" formControlName="role">
+                @for (r of roles; track r) {
+                <option [value]="r">{{ roleLabels[r] }}</option>
+                }
+            </select>
+        </div>
+
+        <div class="field field--full">
+            <label class="checkbox-card">
+                <input type="checkbox" formControlName="active" />
+                <span>Compte actif</span>
+            </label>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="button" class="btn-secondary" [disabled]="saving()" (click)="closeForm()">
+            Annuler
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="saving()">
+            {{ saving() ? 'Enregistrement...' : 'Enregistrer' }}
+        </button>
+    </div>
+</form>
+}
+
+@if (loading()) {
+<p class="state-box">Chargement...</p>
+} @else if (users().length === 0) {
+<p class="state-box">Aucun utilisateur.</p>
+} @else {
+<div class="table-card">
+    <table class="users-table">
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Email</th>
+                <th>Rôle</th>
+                <th>Statut</th>
+                <th class="th-actions">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (user of users(); track user.id) {
+            <tr>
+                <td class="td-strong">{{ user.fullName }}</td>
+                <td>{{ user.email }}</td>
+                <td><span class="badge role">{{ roleLabels[user.role] }}</span></td>
+                <td>
+                    <span class="badge" [class.on]="user.active" [class.off]="!user.active">
+                        {{ user.active ? 'Actif' : 'Inactif / en attente' }}
+                    </span>
+                </td>
+                <td class="actions">
+                    <button type="button" class="icon-btn" title="Modifier" aria-label="Modifier"
+                        (click)="openEdit(user)">
+                        <i class="pi pi-pencil"></i>
+                    </button>
+                    <button type="button" class="icon-btn danger" aria-label="Supprimer"
+                        [title]="user.id === auth.currentUser()?.id ? 'Vous ne pouvez pas supprimer votre propre compte' : 'Supprimer'"
+                        [disabled]="user.id === auth.currentUser()?.id" (click)="askDelete(user)">
+                        <i class="pi pi-trash"></i>
+                    </button>
+                </td>
+            </tr>
+            }
+        </tbody>
+    </table>
+</div>
+}
+
+@if (pendingDelete(); as u) {
+<div class="overlay" (click)="cancelDelete()">
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="del-title"
+        (click)="$event.stopPropagation()">
+        <h3 id="del-title">Supprimer cet utilisateur ?</h3>
+        <p><strong>{{ u.fullName }}</strong> ({{ u.email }}) sera supprimé définitivement.</p>
+        <div class="dialog-actions">
+            <button type="button" class="btn-secondary" [disabled]="deleting()" (click)="cancelDelete()">
+                Annuler
+            </button>
+            <button type="button" class="btn-danger" [disabled]="deleting()" (click)="confirmDelete()">
+                {{ deleting() ? 'Suppression...' : 'Supprimer' }}
+            </button>
+        </div>
+    </div>
+</div>
+}

@@ -1,0 +1,103 @@
+<h2 class="title">Dashboard</h2>
+
+<section class="filters">
+    <select (change)="onSeverity($event)">
+        <option value="" [selected]="severity() === ''">Toutes sévérités</option>
+        @for (s of severities; track s) {
+        <option [value]="s" [selected]="severity() === s">{{ s }}</option>
+        }
+    </select>
+
+    <select (change)="onVendor($event)">
+        <option value="" [selected]="vendor() === ''">Tous vendors</option>
+        @for (v of vendors(); track v) {
+        <option [value]="v" [selected]="vendor() === v">{{ v }}</option>
+        }
+    </select>
+
+    <label class="month">
+        Du
+        <input type="month" [value]="monthFrom()" (change)="onMonthFrom($event)" />
+    </label>
+
+    <label class="month">
+        Au
+        <input type="month" [value]="monthTo()" (change)="onMonthTo($event)" />
+    </label>
+
+    <button class="btn" (click)="reset()">Réinitialiser</button>
+</section>
+
+@if (stats(); as s) {
+<section class="kpis">
+    <app-kpi-card label="Vulnérabilités" [value]="s.totalVulnerabilities" icon="pi pi-shield" color="#3b82f6" />
+    <app-kpi-card label="Critiques" [value]="s.criticalCount" icon="pi pi-exclamation-triangle" color="#ef4444" />
+    <app-kpi-card label="Fin de vie" [value]="s.endOfLifeCount" icon="pi pi-ban" color="#a855f7" />
+    <app-kpi-card label="CVSS moyen" [value]="s.averageCvss" icon="pi pi-gauge" color="#f97316" />
+</section>
+
+@if (s.totalVulnerabilities === 0) {
+<p class="empty-msg">Aucune vulnérabilité pour ces filtres.</p>
+} @else {
+<section class="charts">
+    <div class="card">
+        <h3>Répartition par sévérité</h3>
+        <app-chart type="doughnut" [labels]="severityLabels()" [data]="severityData()" [colors]="severityColors" />
+    </div>
+    <div class="card">
+        <h3>Top vendors</h3>
+        <app-chart type="bar" [labels]="vendorLabels()" [data]="vendorData()" title="Vulnérabilités" />
+    </div>
+    <div class="card wide">
+        <h3>Évolution mensuelle</h3>
+        <app-chart type="line" [labels]="monthLabels()" [data]="monthData()" title="Ajoutées" />
+    </div>
+</section>
+}
+
+<section class="card priority">
+    <h3>Vulnérabilités prioritaires</h3>
+    <p class="note">
+        Classées par niveau de priorité (gravité, exploitable à distance, complexité d'attaque), puis par score CVSS, puis par
+        date limite de correction.
+    </p>
+    <table>
+        <thead>
+            <tr>
+                <th>CVE</th>
+                <th>Vendor / Produit</th>
+                <th>Nom</th>
+                <th>Sévérité</th>
+                <th>CVSS</th>
+                <th>Date limite</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (v of priority(); track v.id) {
+            <tr>
+                <td class="mono">{{ v.id }}</td>
+                <td>{{ v.vendor }}<br /><small>{{ v.product }}</small></td>
+                <td>{{ v.vulnerabilityName }}</td>
+                <td>
+                    @if (v.severity) {
+                    <span [class]="'badge ' + v.severity.toLowerCase()">{{ v.severity }}</span>
+                    } @else {
+                    <span class="badge na">N/A</span>
+                    }
+                </td>
+                <td>{{ v.cvssScore ?? '—' }}</td>
+                <td>{{ v.dueDate }}</td>
+            </tr>
+            } @empty {
+            <tr>
+                <td colspan="6" class="empty">Aucun résultat.</td>
+            </tr>
+            }
+        </tbody>
+    </table>
+</section>
+} @else if (error()) {
+<p class="error-box">{{ error() }}</p>
+} @else {
+<p>Chargement...</p>
+}

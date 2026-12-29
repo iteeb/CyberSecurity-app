@@ -1,0 +1,44 @@
+<div class="layout">
+    <aside class="sidebar" [class.collapsed]="!sidebarOpen()">
+        <div class="brand">
+            <i class="pi pi-shield"></i>
+            @if (sidebarOpen()) {
+            <span>CyberSec</span>
+            }
+        </div>
+
+        <nav>
+            @for (item of menu; track item.path) {
+            @if (canSee(item)) {
+            <a [routerLink]="item.path" routerLinkActive="active" class="menu-item">
+                <i [class]="item.icon"></i>
+                @if (sidebarOpen()) {
+                <span>{{ item.label }}</span>
+                }
+            </a>
+            }
+            }
+        </nav>
+    </aside>
+
+    <div class="main">
+        <header class="navbar">
+            <button class="icon-btn" (click)="toggleSidebar()">
+                <i class="pi pi-bars"></i>
+            </button>
+            <div class="user">
+                <i class="pi pi-user"></i> 
+                <span>{{ auth.currentUser()?.fullName }}</span>
+                <app-notification-bell />
+                <button class="icon-btn" (click)="logout()" title="Déconnexion">
+                    <i class="pi pi-sign-out"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="content">
+            <router-outlet />
+        </main>
+    </div>
+    <app-chat-bubble/>
+</div>

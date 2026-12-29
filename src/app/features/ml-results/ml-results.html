@@ -1,0 +1,176 @@
+<!-- grille de figures, réutilisée pour chaque section -->
+<ng-template #figureGrid let-section>
+    <div class="figures">
+        @for (f of figuresOf(section); track f.name) {
+        @let src = images()[f.name];
+        <figure>
+            @if (src) {
+            <button type="button" class="thumb" (click)="zoom(src, f.title)">
+                <img [src]="src" [alt]="f.title" />
+            </button>
+            } @else if (src === '') {
+            <div class="img-wait">Figure indisponible.</div>
+            } @else {
+            <div class="img-wait">Chargement de la figure...</div>
+            }
+            <figcaption>{{ f.title }}</figcaption>
+        </figure>
+        }
+    </div>
+</ng-template>
+
+<h2 class="title">Résultats des modèles ML</h2>
+
+<p class="banner">
+    <i class="pi pi-info-circle"></i>
+    Petit jeu de données (quelques centaines de CVE) : lisez les scores avec prudence.
+</p>
+
+@if (loading()) {
+<p>Chargement...</p>
+} @else if (error()) {
+<p class="error-box">{{ error() }}</p>
+} @else {
+@for (t of tasks(); track t.task) {
+<section class="card">
+    <header class="head">
+        <div>
+            <h3>{{ t.title }}</h3>
+            <p class="meta">{{ t.nSamples }} CVE · {{ notes[t.task] }}</p>
+        </div>
+        <span class="chip">{{ t.selectedModel }}</span>
+    </header>
+
+    <div class="two">
+        <div>
+            <h4>Quel modèle ? <small>({{ t.mainMetric }})</small></h4>
+            @for (c of compare(t); track c.name) {
+            <div class="bar-row" [class.selected]="c.selected" [class.baseline]="c.baseline">
+                <span class="name" [title]="c.name">{{ c.name }}</span>
+                <div class="bar">
+                    <div class="fill" [style.width.%]="c.value * 100"></div>
+                </div>
+                <span class="val">{{ c.value | percent: '1.0-0' }}</span>
+            </div>
+            }
+        </div>
+
+        <div>
+            <h4>Sur des CVE jamais vues</h4>
+            @for (r of rows(t.test); track r.name) {
+            <div class="bar-row"
+                [title]="'Intervalle de confiance à 95 % : ' + (r.low | percent: '1.0-0') + ' à ' + (r.high | percent: '1.0-0')">
+                <span class="name help" [title]="tip(r.name)">{{ r.name }}</span>
+                <div class="bar">
+                    <div class="fill alt" [style.width.%]="r.value * 100"></div>
+                </div>
+                <span class="val">{{ r.value | percent: '1.0-0' }}</span>
+            </div>
+            }
+        </div>
+    </div>
+
+    <details class="more">
+        <summary>Détails</summary>
+
+        <h4>Validation croisée (moyenne ± écart-type)</h4>
+        <div class="scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Modèle</th>
+                        @for (n of metricNames(t); track n) {
+                        <th [title]="tip(n)">{{ n }}</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (m of t.models; track m.modelName) {
+                    <tr [class.selected]="m.isSelected" [class.baseline]="m.isBaseline">
+                        <td>{{ m.modelName }}</td>
+                        @for (n of metricNames(t); track n) {
+                        <td>{{ m.metrics[n].mean | number: '1.3-3' }} ± {{ m.metrics[n].std | number: '1.3-3' }}</td>
+                        }
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <h4>Modèle retenu : test et validation temporelle (IC 95 %)</h4>
+        <div class="scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Métrique</th>
+                        <th>Jeu de test</th>
+                        <th>Temporelle</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (r of rows(t.test); track r.name) {
+                    <tr>
+                        <td [title]="tip(r.name)">{{ r.name }}</td>
+                        <td>
+                            {{ r.value | number: '1.3-3' }}
+                            <small>[{{ r.low | number: '1.3-3' }} ; {{ r.high | number: '1.3-3' }}]</small>
+                        </td>
+                        <td>
+                            @if (t.temporal[r.name]; as p) {
+                            {{ p.value | number: '1.3-3' }}
+                            <small>[{{ p.low | number: '1.3-3' }} ; {{ p.high | number: '1.3-3' }}]</small>
+                            } @else {
+                            —
+                            }
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="hint">
+            Temporelle : apprentissage avant 2021, test à partir de 2021.
+            @if (t.threshold !== undefined) {
+            Seuil de décision : {{ t.threshold }}.
+            }
+        </p>
+    </details>
+
+    @if (figuresOf(t.task).length > 0) {
+    <details class="more" (toggle)="onFiguresToggle($event, t.task)">
+        <summary>Figures du notebook ({{ figuresOf(t.task).length }})</summary>
+        <ng-container [ngTemplateOutlet]="figureGrid" [ngTemplateOutletContext]="{ $implicit: t.task }" />
+    </details>
+    }
+</section>
+}
+
+@if (figuresOf('synthese').length > 0) {
+<details class="card more" (toggle)="onFiguresToggle($event, 'synthese')">
+    <summary>Synthèse comparative des trois tâches</summary>
+    <ng-container [ngTemplateOutlet]="figureGrid" [ngTemplateOutletContext]="{ $implicit: 'synthese' }" />
+</details>
+}
+
+<details class="card more">
+    <summary>Limites</summary>
+    <ul class="limits">
+        <li>Petit jeu de données : intervalles de confiance larges, résultats sensibles au découpage.</li>
+        <li>Toutes les CVE du catalogue sont déjà exploitées : les modèles ne prédisent pas l'exploitation.</li>
+        <li>Les familles rares (Info. / Crypto, Autres : environ 20 CVE) donnent des résultats fragiles.</li>
+        <li>Le regroupement des CWE en 6 familles est un choix de modélisation, discutable.</li>
+        <li>Les modèles estiment à partir du texte (en anglais uniquement) : ils assistent l'analyste.</li>
+    </ul>
+</details>
+}
+
+<!-- fenêtre d'agrandissement d'une figure -->
+@if (zoomed(); as z) {
+<div class="overlay" role="dialog" aria-modal="true" [attr.aria-label]="z.title" (click)="closeZoom()">
+    <div class="overlay-box" (click)="$event.stopPropagation()">
+        <button type="button" class="close" (click)="closeZoom()" aria-label="Fermer">×</button>
+        <img [src]="z.src" [alt]="z.title" />
+        <p>{{ z.title }}</p>
+    </div>
+</div>
+}

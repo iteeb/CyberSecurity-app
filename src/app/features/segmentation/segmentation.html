@@ -1,0 +1,169 @@
+<h2 class="title">Segmentation des vulnérabilités</h2>
+
+<p class="banner">
+    <i class="pi pi-info-circle"></i>
+    Regroupement automatique des CVE qui se ressemblent (texte de la description et caractéristiques
+    techniques). Les noms des segments sont une interprétation de leur profil.
+</p>
+
+@if (loading()) {
+<p>Chargement...</p>
+} @else if (error()) {
+<p class="error-box">{{ error() }}</p>
+} @else if (data(); as d) {
+<section class="card">
+    <h3>{{ d.k }} segments sur {{ d.nCves }} CVE</h3>
+    <p class="meta">
+        Algorithme retenu : {{ d.algorithm }}. Les {{ d.nTotal - d.nCves }} CVE sans score CVSS v3 ne sont pas
+        segmentées.
+    </p>
+    <app-scatter-chart [series]="series()" />
+    <p class="hint">
+        Chaque point est une CVE : deux points proches ont des descriptions et des caractéristiques proches. Les axes
+        sont une projection en 2D, seule la proximité compte. Cliquez sur un segment ci-dessous pour l'isoler.
+    </p>
+</section>
+
+<section class="segments">
+    @for (s of d.segments; track s.id) {
+    <button type="button" class="segment" [class.selected]="selectedId() === s.id" [style.border-left-color]="s.color"
+        [attr.aria-pressed]="selectedId() === s.id" (click)="toggle(s.id)">
+        <div class="seg-head">
+            <strong>{{ s.name }}</strong>
+            <span class="size">{{ s.size }} CVE ({{ s.size / d.nCves | percent: '1.0-0' }})</span>
+        </div>
+        <p>{{ s.description }}</p>
+
+        <dl class="stats">
+            <div>
+                <dt>CVSS moyen</dt>
+                <dd>{{ s.avgCvss | number: '1.1-1' }}</dd>
+            </div>
+            <div>
+                <dt>Critiques</dt>
+                <dd>{{ s.pctCritical | percent: '1.0-0' }}</dd>
+            </div>
+            <div>
+                <dt>À distance</dt>
+                <dd>{{ s.pctNetwork | percent: '1.0-0' }}</dd>
+            </div>
+            <div>
+                <dt>Local</dt>
+                <dd>{{ s.pctLocal | percent: '1.0-0' }}</dd>
+            </div>
+            <div>
+                <dt>Complexité élevée</dt>
+                <dd>{{ s.pctHighComplexity | percent: '1.0-0' }}</dd>
+            </div>
+            <div>
+                <dt>Fin de vie</dt>
+                <dd>{{ s.pctEndOfLife | percent: '1.0-0' }}</dd>
+            </div>
+        </dl>
+
+        <div class="terms">
+            @for (t of s.keyTerms; track t) {
+            <span class="chip">{{ t }}</span>
+            }
+        </div>
+        <small class="who">
+            Éditeur dominant : <span class="cap">{{ s.dominantVendor }}</span> · CWE dominant :
+            {{ s.dominantCwe ?? '—' }} · ancienneté moyenne : {{ s.avgAgeYears | number: '1.1-1' }} ans
+        </small>
+    </button>
+    }
+</section>
+
+<section class="card">
+    <h3>Qualité de la segmentation</h3>
+    <div class="metrics">
+        <div class="metric">
+            <span class="num">{{ d.silhouette | number: '1.2-2' }}</span>
+            <span class="lbl">Silhouette</span>
+            <small>De −1 à 1 : plus c'est proche de 1, mieux les segments sont séparés.</small>
+        </div>
+        <div class="metric">
+            <span class="num">{{ d.daviesBouldin | number: '1.2-2' }}</span>
+            <span class="lbl">Davies-Bouldin</span>
+            <small>Plus c'est bas, mieux c'est.</small>
+        </div>
+        <div class="metric">
+            <span class="num">{{ d.ariKmeansWard | number: '1.2-2' }}</span>
+            <span class="lbl">Accord K-Means / Ward</span>
+            <small>1 = deux algorithmes différents retrouvent exactement les mêmes segments.</small>
+        </div>
+        <div class="metric">
+            <span class="num">{{ d.ariSeeds | number: '1.2-2' }}</span>
+            <span class="lbl">Stabilité</span>
+            <small>1 = même résultat quel que soit le tirage aléatoire de départ.</small>
+        </div>
+    </div>
+    <p class="note">{{ verdict() }}</p>
+
+    <details class="more">
+        <summary>Comparaison des algorithmes et des représentations (silhouette selon le nombre de segments)</summary>
+        <div class="scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Représentation</th>
+                        <th>Algorithme</th>
+                        @for (k of evalTable().ks; track k) {
+                        <th [class.chosen]="k === d.k">k = {{ k }}</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (l of evalTable().lines; track $index) {
+                    <tr [class.main]="l.representation === 'Texte + caractéristiques' && l.algorithm === d.algorithm">
+                        <td>{{ l.representation }}</td>
+                        <td>{{ l.algorithm }}</td>
+                        @for (v of l.values; track $index) {
+                        <td [class.chosen]="evalTable().ks[$index] === d.k">
+                            {{ v === null ? '—' : (v | number: '1.2-2') }}
+                        </td>
+                        }
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="hint">
+            La silhouette dépend de la représentation : elle est plus élevée avec les seules caractéristiques
+            techniques, mais la segmentation retenue combine le texte des descriptions et ces caractéristiques.
+        </p>
+    </details>
+
+    @if (segFigures().length > 0) {
+    <details class="more" (toggle)="onFiguresToggle($event)">
+        <summary>Figures du notebook ({{ segFigures().length }})</summary>
+        <div class="figures">
+            @for (f of segFigures(); track f.name) {
+            <figure>
+                @let src = images()[f.name];
+                @if (src) {
+                <img [src]="src" [alt]="f.title" />
+                } @else if (src === '') {
+                <div class="img-wait">Figure indisponible.</div>
+                } @else {
+                <div class="img-wait">Chargement de la figure...</div>
+                }
+                <figcaption>{{ f.title }}</figcaption>
+            </figure>
+            }
+        </div>
+    </details>
+    }
+</section>
+
+<details class="card more">
+    <summary>Limites</summary>
+    <ul class="limits">
+        <li>Seules les CVE avec un score CVSS v3 sont segmentées ({{ d.nCves }} sur {{ d.nTotal }}).</li>
+        <li>La séparation des segments est modérée : leurs frontières sont à interpréter avec prudence.</li>
+        <li>Algorithmes comparés : K-Means et clustering hiérarchique (Ward).</li>
+        <li>Les noms des segments sont une interprétation de leur profil, ils ne sont pas produits par l'algorithme.
+        </li>
+    </ul>
+</details>
+}

@@ -1,0 +1,47 @@
+<h2 class="title">Assistant</h2>
+
+<p class="banner">
+    <i class="pi pi-info-circle"></i>
+    L'assistant répond uniquement à partir des documents du projet (résultats des modèles, segmentation).
+    Il ne fournit aucun contenu d'exploitation. Vérifiez les réponses importantes.
+</p>
+
+<section class="chat">
+    <div class="list" #list aria-live="polite">
+        @if (messages().length === 0) {
+        <p class="empty">Posez une question sur les résultats du projet, par exemple :</p>
+        <div class="examples">
+            @for (e of examples; track e) {
+            <button type="button" class="example" (click)="send(e)">{{ e }}</button>
+            }
+        </div>
+        }
+
+        @for (m of messages(); track $index) {
+        <div [class]="'msg ' + m.role">
+            <p class="text">{{ m.text }}</p>
+            @if (m.sources?.length) {
+            <div class="sources">
+                <span>Sources :</span>
+                @for (s of m.sources; track $index) {
+                <span class="chip" [title]="s.excerpt ?? ''">{{ s.title }}</span>
+                }
+            </div>
+            }
+        </div>
+        }
+
+        @if (loading()) {
+        <div class="msg assistant">
+            <p class="text">Réflexion en cours...</p>
+        </div>
+        }
+    </div>
+
+    <form class="composer" (ngSubmit)="send()">
+        <textarea name="question" rows="2" placeholder="Votre question..." [maxLength]="maxLength"
+            [(ngModel)]="question" (keydown.enter)="onEnter($event)"></textarea>
+        <button type="submit" [disabled]="loading() || question.trim().length < 2">Envoyer</button>
+    </form>
+    <small class="count">{{ question.length }} / {{ maxLength }}</small>
+</section>

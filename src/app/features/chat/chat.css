@@ -1,0 +1,138 @@
+.title {
+    margin: 0 0 0.75rem;
+}
+
+.banner {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    margin: 0 0 1rem;
+    padding: 0.6rem 0.9rem;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e3a8a;
+    border-radius: 8px;
+    font-size: 0.85rem;
+}
+
+.chat {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1rem;
+}
+
+.list {
+    height: 55vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-right: 0.25rem;
+}
+
+.empty {
+    margin: 0;
+    color: #6b7280;
+}
+
+.examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.example {
+    padding: 0.4rem 0.8rem;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    background: #f9fafb;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.example:hover {
+    background: #eff6ff;
+}
+
+.msg {
+    max-width: 80%;
+    padding: 0.6rem 0.9rem;
+    border-radius: 12px;
+}
+
+.msg .text {
+    margin: 0;
+    white-space: pre-wrap;
+    /* respecte les retours à la ligne de la réponse */
+    overflow-wrap: anywhere;
+}
+
+.msg.user {
+    align-self: flex-end;
+    background: #2563eb;
+    color: #fff;
+}
+
+.msg.assistant {
+    align-self: flex-start;
+    background: #f3f4f6;
+}
+
+.msg.error {
+    align-self: flex-start;
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.sources {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+    font-size: 0.78rem;
+    color: #6b7280;
+}
+
+.chip {
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    background: #e0e7ff;
+    color: #3730a3;
+}
+
+.composer {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.composer textarea {
+    flex: 1;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font: inherit;
+    resize: vertical;
+}
+
+.composer button {
+    padding: 0 1.1rem;
+    border: 0;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #fff;
+    cursor: pointer;
+}
+
+.composer button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.count {
+    color: #6b7280;
+    font-size: 0.75rem;
+}

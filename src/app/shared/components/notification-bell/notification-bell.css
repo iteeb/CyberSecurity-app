@@ -1,0 +1,151 @@
+:host {
+    position: relative;
+    display: inline-flex;
+}
+
+.bell {
+    position: relative;
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0.25rem 0.4rem;
+    color: inherit;
+}
+
+.badge {
+    position: absolute;
+    top: -2px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #dc2626;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+}
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+}
+
+.panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 50;
+    width: 380px;
+    max-width: 92vw;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    color: #111827;
+}
+
+.panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.link {
+    background: none;
+    border: none;
+    color: #1d4ed8;
+    cursor: pointer;
+    font-size: 0.82rem;
+}
+
+.link:disabled {
+    color: #9ca3af;
+    cursor: default;
+}
+
+ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 420px;
+    overflow-y: auto;
+}
+
+.item {
+    width: 100%;
+    display: flex;
+    gap: 0.65rem;
+    text-align: left;
+    padding: 0.75rem 1rem;
+    background: #fff;
+    border: none;
+    border-bottom: 1px solid #f3f4f6;
+    cursor: pointer;
+    font: inherit;
+}
+
+.item:hover {
+    background: #f9fafb;
+}
+
+.item.unread {
+    background: #eff6ff;
+}
+
+.dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-top: 0.35rem;
+    flex-shrink: 0;
+}
+
+.dot.info {
+    background: #3b82f6;
+}
+
+.dot.warning {
+    background: #f59e0b;
+}
+
+.dot.danger {
+    background: #dc2626;
+}
+
+.text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.title {
+    font-weight: 600;
+    font-size: 0.88rem;
+}
+
+.msg {
+    font-size: 0.82rem;
+    color: #4b5563;
+    line-height: 1.4;
+}
+
+.time {
+    font-size: 0.74rem;
+    color: #9ca3af;
+}
+
+.empty {
+    padding: 1.5rem;
+    text-align: center;
+    color: #6b7280;
+    font-size: 0.88rem;
+}

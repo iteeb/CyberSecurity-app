@@ -1,0 +1,50 @@
+<div class="auth-page">
+    <aside class="auth-side">
+        <div class="side-brand">
+            <i class="pi pi-shield"></i>
+            <span>CyberSec</span>
+        </div>
+
+        <div class="side-body">
+            <h1>Bienvenue sur CyberSec</h1>
+            <p>Une plateforme dédiée à la sécurité de l'information. Connectez-vous pour accéder à votre espace.</p>
+
+            <ul>
+                <li><i class="pi pi-key"></i> Utilisez un mot de passe long et unique</li>
+                <li><i class="pi pi-lock"></i> Ne partagez jamais vos identifiants</li>
+                <li><i class="pi pi-sign-out"></i> Déconnectez-vous sur les postes partagés</li>
+            </ul>
+        </div>
+
+        <small class="side-foot">Accès réservé aux utilisateurs autorisés.</small>
+    </aside>
+
+    <section class="auth-main">
+        <form class="auth-card" [formGroup]="form" (ngSubmit)="onSubmit()">
+            <h2>Connexion</h2>
+            <p class="subtitle">Accédez à votre espace sécurisé</p>
+
+            <label for="email">Email</label>
+            <input id="email" type="email" formControlName="email" placeholder="nom@exemple.com"
+                autocomplete="username" />
+            @if (form.controls.email.touched && form.controls.email.invalid) {
+            <small class="field-error">Email invalide</small>
+            }
+
+            <label for="password">Mot de passe</label>
+            <input id="password" type="password" formControlName="password" autocomplete="current-password" />
+            @if (form.controls.password.touched && form.controls.password.invalid) {
+            <small class="field-error">Mot de passe obligatoire</small>
+            }
+
+            @if (error()) {
+            <p class="form-error">{{ error() }}</p>
+            }
+
+            <button type="submit" [disabled]="loading()">
+                @if (loading()) { Connexion... } @else { Se connecter }
+            </button>
+            <p class="link">Pas de compte ? <a routerLink="/signup">Demander un accès</a></p>
+        </form>
+    </section>
+</div>

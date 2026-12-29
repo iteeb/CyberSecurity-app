@@ -1,0 +1,157 @@
+<div class="page-header">
+    <h2 class="title">Surveillance des modèles</h2>
+    <button type="button" class="btn" (click)="load()" [disabled]="loading()">Actualiser</button>
+</div>
+
+<p class="banner">
+    <i class="pi pi-info-circle"></i>
+    Informations sur les modèles en service, l'usage réel de la prédiction et la dérive des données.
+    Réservé aux administrateurs.
+</p>
+
+@if (loading() && !data()) {
+<p>Chargement...</p>
+} @else if (error()) {
+<p class="error-box">{{ error() }}</p>
+} @else if (data(); as d) {
+
+<section class="card">
+    <h3>Modèles déployés</h3>
+    <div class="scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Tâche</th>
+                    <th>Modèle</th>
+                    <th>Entraîné le</th>
+                    <th>CVE d'entraînement</th>
+                    <th>Seuil</th>
+                    <th>scikit-learn</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (m of d.models; track m.task) {
+                <tr>
+                    <td>{{ taskLabels[m.task] ?? m.task }}</td>
+                    @if (m.loaded) {
+                    <td>{{ m.modelName ?? '—' }}</td>
+                    <td>{{ m.trainedAt ?? '—' }}</td>
+                    <td>{{ m.trainSize ?? '—' }}</td>
+                    <td>{{ m.threshold ?? '—' }}</td>
+                    <td>{{ m.sklearnVersion ?? '—' }}</td>
+                    } @else {
+                    <td colspan="5" class="warn">Modèle non chargé</td>
+                    }
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="hint">Informations lues dans les fichiers de modèles réellement chargés par le service de prédiction.</p>
+</section>
+
+<section class="card">
+    <h3>Service de prédiction</h3>
+    @if (d.performance.total === 0) {
+    <p class="hint">Aucune prédiction enregistrée pour l'instant.</p>
+    } @else {
+    <div class="kpis">
+        <div class="kpi"><span class="num">{{ d.performance.total }}</span><span class="lbl">Prédictions</span></div>
+        <div class="kpi">
+            <span class="num">{{ d.performance.successRate ?? 0 | percent: '1.0-1' }}</span>
+            <span class="lbl">Taux de succès ({{ d.performance.errors }} erreur(s))</span>
+        </div>
+        <div class="kpi">
+            <span class="num">{{ d.performance.avgSeconds ?? 0 | number: '1.3-3' }} s</span>
+            <span class="lbl">Durée moyenne</span>
+        </div>
+        <div class="kpi">
+            <span class="num">{{ d.performance.p95Seconds ?? 0 | number: '1.3-3' }} s</span>
+            <span class="lbl">Durée (95 % des appels)</span>
+        </div>
+    </div>
+
+    <h4>Durée des {{ d.performance.recent.length }} dernières prédictions</h4>
+    <div class="bars" role="img" aria-label="Durée des dernières prédictions">
+        @for (x of d.performance.recent; track $index) {
+        <div class="bar" [style.height.%]="(x / maxRecent()) * 100" [title]="(x | number: '1.3-3') + ' s'"></div>
+        }
+    </div>
+    <p class="hint">Dernière prédiction : {{ shortDate(d.performance.lastAt) }} (UTC). Le texte saisi n'est jamais
+        enregistré,
+        seulement sa longueur.</p>
+    }
+</section>
+
+<section class="card">
+    <h3>Dérive des données</h3>
+        <p class="hint">
+            Comparaison des CVE ajoutées au catalogue : les 70 % les plus anciennes (référence) contre les 30 % les plus
+            récentes (courant). Les modèles utilisent le texte des descriptions, qui n'est pas surveillé ici.
+        </p>
+    @if (!d.drift.available) {
+    <p class="hint">
+    Aucune analyse de dérive disponible pour le moment. Elle est calculée automatiquement (via Evidently) et le rapport
+    d'alertes n'a pas encore été généré.
+    </p>
+    } @else {
+    @if (d.drift.datasetDrift) {
+    <p class="status bad"><i class="pi pi-exclamation-triangle"></i> Dérive détectée</p>
+    } @else {
+    <p class="status ok"><i class="pi pi-check-circle"></i> Pas de dérive significative</p>
+    }
+
+    <div class="kpis">
+        <div class="kpi">
+            <span class="num">{{ d.drift.driftedCount ?? 0 }} / {{ d.drift.totalFeatures ?? 0 }}</span>
+            <span class="lbl">Variables en dérive</span>
+        </div>
+        <div class="kpi">
+            <span class="num">{{ d.drift.driftShare ?? 0 | percent: '1.0-1' }}</span>
+            <span class="lbl">Part en dérive</span>
+        </div>
+        <div class="kpi">
+            <span class="num">{{ d.drift.driftThreshold ?? 0 | percent: '1.0-0' }}</span>
+            <span class="lbl">Seuil d'alerte</span>
+        </div>
+    </div>
+    <p class="hint">Dernière analyse : {{ shortDate(d.drift.timestamp) }}</p>
+
+        @if (d.drift.driftedFeatures?.length) {
+        <div class="scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Variable</th>
+                        <th>p-value</th>
+                        <th>Seuil</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (f of d.drift.driftedFeatures; track f.feature) {
+                    <tr>
+                        <td>{{ f.feature }}</td>
+                        <td>{{ f.pValue !== null ? (f.pValue | number: '1.0-6') : '—' }}</td>
+                        <td>{{ f.threshold ?? '—' }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="hint">
+            p-value inférieure au seuil : la distribution de la variable a changé entre les deux périodes.
+        </p>
+        }
+    }
+</section>
+
+<section class="card">
+    <h3>Suivi des expériences (MLflow)</h3>
+    <p class="text">
+        Le module d'archivage des modèles enregistre dans MLflow une exécution par modèle : paramètres (tâche, modèle retenu,
+        critère de choix, jeu de données, seuil, version de scikit-learn), métriques (validation croisée, test avec intervalle
+        de confiance, validation temporelle) et fichiers (modèle et tableaux de résultats). L'interface MLflow permet de
+        comparer ces exécutions.
+    </p>
+</section>
+}

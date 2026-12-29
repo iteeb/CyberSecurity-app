@@ -1,0 +1,73 @@
+<div class="auth-page">
+    <aside class="auth-side">
+        <div class="side-brand">
+            <i class="pi pi-shield"></i>
+            <span>CyberSec</span>
+        </div>
+
+        <div class="side-body">
+            <h1>Bienvenue sur CyberSec</h1>
+            <p>Une plateforme dédiée à la sécurité de l'information. Demandez un accès pour utiliser la plateforme.</p>
+
+            <ul>
+                <li><i class="pi pi-key"></i> Utilisez un mot de passe long et unique</li>
+                <li><i class="pi pi-lock"></i> Ne partagez jamais vos identifiants</li>
+                <li><i class="pi pi-sign-out"></i> Déconnectez-vous sur les postes partagés</li>
+            </ul>
+        </div>
+
+        <small class="side-foot">Accès réservé aux utilisateurs autorisés.</small>
+    </aside>
+
+    <section class="auth-main">
+        @if (done()) {
+        <div class="auth-card">
+            <h2>Demande envoyée</h2>
+            <p class="form-success">
+                Votre demande est enregistrée. Un administrateur doit valider votre compte avant votre
+                première connexion.
+            </p>
+            <p class="link"><a routerLink="/login">Retour à la connexion</a></p>
+        </div>
+        } @else {
+        <form class="auth-card" [formGroup]="form" (ngSubmit)="onSubmit()">
+            <h2>Demander un accès</h2>
+            <p class="subtitle">Votre compte sera activé par un administrateur</p>
+
+            <label for="fullName">Nom complet</label>
+            <input id="fullName" type="text" formControlName="fullName" autocomplete="name" />
+            @if (form.controls.fullName.touched && form.controls.fullName.invalid) {
+            <small class="field-error">Nom obligatoire</small>
+            }
+
+            <label for="email">Email</label>
+            <input id="email" type="email" formControlName="email" autocomplete="username" />
+            @if (form.controls.email.touched && form.controls.email.invalid) {
+            <small class="field-error">Email invalide</small>
+            }
+
+            <label for="password">Mot de passe</label>
+            <input id="password" type="password" formControlName="password" autocomplete="new-password" />
+            @if (form.controls.password.touched && form.controls.password.invalid) {
+            <small class="field-error">Minimum 8 caractères</small>
+            }
+
+            <label for="confirm">Confirmer le mot de passe</label>
+            <input id="confirm" type="password" formControlName="confirm" autocomplete="new-password" />
+            @if (form.controls.confirm.touched && form.controls.confirm.invalid) {
+            <small class="field-error">Confirmation obligatoire</small>
+            }
+
+            @if (error()) {
+            <p class="form-error">{{ error() }}</p>
+            }
+
+            <button type="submit" [disabled]="loading()">
+                @if (loading()) { Envoi... } @else { Envoyer la demande }
+            </button>
+
+            <p class="link">Déjà un compte ? <a routerLink="/login">Se connecter</a></p>
+        </form>
+        }
+    </section>
+</div>

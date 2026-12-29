@@ -1,0 +1,86 @@
+<h2 class="title">Analyser une CVE</h2>
+
+<div class="disclaimer">
+    <i class="pi pi-info-circle"></i>
+    <span>
+        Résultats <strong>indicatifs</strong>. Les modèles estiment la gravité, le vecteur d'attaque et la
+        famille de faiblesse à partir du <strong>texte seul</strong>. Ils assistent l'analyste
+        mais ne remplacent ni le score CVSS officiel ni la classification du MITRE. Les familles de CWE
+        sont les moins fiables (voir la page Résultats ML).
+    </span>
+</div>
+
+<section class="card">
+    <form [formGroup]="form" (ngSubmit)="submit()">
+        <label for="name">Nom de la vulnérabilité</label>
+        <input id="name" type="text" formControlName="vulnerabilityName" maxlength="200" />
+        @if (form.controls.vulnerabilityName.touched && form.controls.vulnerabilityName.invalid) {
+        <small class="err">Le nom est obligatoire (200 caractères max).</small>
+        }
+
+        <label for="desc">Description</label>
+        <textarea id="desc" rows="6" formControlName="shortDescription" maxlength="2000"></textarea>
+        <div class="row-between">
+            @if (form.controls.shortDescription.touched && form.controls.shortDescription.invalid) {
+            <small class="err">La description est obligatoire (20 caractères minimum).</small>
+            } @else {
+            <span></span>
+            }
+            <small class="count">{{ form.controls.shortDescription.value.length }} / 2000</small>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn primary" [disabled]="loading()">
+                @if (loading()) { Analyse en cours... } @else { Analyser }
+            </button>
+            <button type="button" class="btn" (click)="fillExample()" [disabled]="loading()">Exemple</button>
+            <button type="button" class="btn" (click)="clear()" [disabled]="loading()">Effacer</button>
+        </div>
+    </form>
+</section>
+
+@if (error()) {
+<p class="error-box">{{ error() }}</p>
+}
+
+@if (result(); as r) {
+<section class="results">
+    <div class="card">
+        <h3>Gravité</h3>
+        <div class="label" [class.danger]="r.severity.critical">
+            {{ r.severity.critical ? 'CRITICAL' : 'Non critique' }}
+        </div>
+        <div class="bar">
+            <div class="fill" [style.width.%]="r.severity.probaCritical * 100"></div>
+        </div>
+        <p class="sub">Probabilité CRITICAL : {{ r.severity.probaCritical | percent: '1.0-0' }}</p>
+        <p class="sub">
+            Classée CRITICAL au-dessus du seuil de {{ r.severity.threshold | percent: '1.0-0' }}
+            (seuil choisi pour ne pas rater les CVE critiques).
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>Vecteur d'attaque</h3>
+        <div class="label">{{ r.vector.vector }}</div>
+        <div class="bar">
+            <div class="fill" [style.width.%]="r.vector.probaNetwork * 100"></div>
+        </div>
+        <p class="sub">Probabilité NETWORK : {{ r.vector.probaNetwork | percent: '1.0-0' }}</p>
+        <p class="sub">NETWORK = exploitable à distance, LOCAL = nécessite un accès à la machine.</p>
+    </div>
+
+    <div class="card">
+        <h3>Famille de faiblesse (CWE)</h3>
+        <div class="label">{{ r.cweFamily.family }}</div>
+        <ul class="families">
+            @for (f of families(); track f.name) {
+            <li>
+                <span>{{ f.name }}</span>
+                <span>{{ f.proba | percent: '1.0-0' }}</span>
+            </li>
+            }
+        </ul>
+    </div>
+</section>
+}

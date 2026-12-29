@@ -1,0 +1,119 @@
+<div class="page-header">
+    <h2 class="title">Recommandations de correction</h2>
+    <div class="actions no-print">
+        <button class="btn" (click)="exportCsv()" [disabled]="exporting()">
+            <i class="pi pi-download"></i> {{ exporting() ? 'Export...' : 'Exporter CSV' }}
+        </button>
+        <button class="btn" (click)="print()"><i class="pi pi-print"></i> Imprimer la page / PDF</button>
+    </div>
+</div>
+
+<p class="print-only">Rapport généré le {{ today | date: 'dd/MM/yyyy' }}</p>
+
+<div class="disclaimer">
+    <i class="pi pi-info-circle"></i>
+    <span>
+        Recommandations <strong>indicatives</strong> (règle provisoire, à valider). La priorité combine la
+        gravité, l'exploitation à distance et la complexité d'attaque. Toutes les CVE du catalogue sont déjà
+        exploitées : la probabilité d'exploitation ne permet pas de les départager. Les CVE sans score CVSS v3
+        sont « À évaluer » (voir la page « Analyser une CVE »). Une validation par un analyste reste nécessaire.
+    </span>
+</div>
+
+<section class="filters no-print">
+    <select (change)="onVendor($event)">
+        <option value="" [selected]="vendor() === ''">Tous les éditeurs</option>
+        @for (v of vendors(); track v) {
+        <option [value]="v" [selected]="vendor() === v">{{ v }}</option>
+        }
+    </select>
+    <button class="btn" (click)="reset()">Réinitialiser</button>
+</section>
+
+@if (error()) {
+<p class="error-box">{{ error() }}</p>
+}
+
+@if (result(); as r) {
+<section class="summary">
+    @for (c of cards(); track c.priority) {
+    <button type="button" [class]="'sum-card ' + cssClass(c.priority)" [class.selected]="priority() === c.priority"
+        (click)="toggle(c.priority)">
+        <span class="count">{{ c.count }}</span>
+        <span>{{ labels[c.priority] }}</span>
+    </button>
+    }
+</section>
+
+<p class="info">
+    {{ r.summary.endOfLife }} produit(s) en fin de vie (pas de correctif) ·
+    {{ r.summary.overdue }} échéance(s) dépassée(s) à la date du jeu de données (8 juin 2022).
+</p>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Priorité</th>
+                <th>CVE</th>
+                <th>Vulnérabilité</th>
+                <th>Gravité</th>
+                <th>Date limite</th>
+                <th>Action recommandée</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (x of r.items; track x.id) {
+            <tr>
+                <td>
+                    <span [class]="'badge ' + cssClass(x.priority)">{{ labels[x.priority] }}</span>
+                    @if (x.score !== null) {
+                    <br /><small>score {{ x.score }}/7</small>
+                    }
+                </td>
+                <td class="mono">{{ x.id }}</td>
+                <td>
+                    {{ x.vulnerabilityName }}<br />
+                    <small class="cap">{{ x.vendor }} / {{ x.product }}</small>
+                </td>
+                <td>
+                    {{ x.severity ?? 'N/A' }}<br />
+                    <small>CVSS {{ x.cvssScore ?? '—' }}</small>
+                </td>
+                <td class="nowrap">
+                    {{ x.dueDate }}
+                    @if (x.overdue) {
+                    <br /><small class="late">dépassée</small>
+                    }
+                </td>
+                <td>
+                    {{ x.action }}<br />
+                    <small>{{ x.reason }}</small>
+                    @if (x.requiredAction) {
+                    <details class="cisa">
+                        <summary>Action requise (CISA)</summary>
+                        <p>{{ x.requiredAction }}</p>
+                    </details>
+                    }
+                </td>
+            </tr>
+            } @empty {
+            <tr>
+                <td colspan="6" class="empty">Aucune recommandation.</td>
+            </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="pager no-print">
+        <span>{{ r.total }} recommandation(s)</span>
+        <div>
+            <button class="btn" [disabled]="page() === 1" (click)="goTo(page() - 1)">Précédent</button>
+            <span class="page">Page {{ page() }} / {{ totalPages() }}</span>
+            <button class="btn" [disabled]="page() === totalPages()" (click)="goTo(page() + 1)">Suivant</button>
+        </div>
+    </div>
+</div>
+} @else if (loading()) {
+<p>Chargement...</p>
+}

@@ -1,0 +1,78 @@
+<h2 class="title">Catalogue des vulnérabilités</h2>
+
+<section class="filters">
+    <input type="search" placeholder="Rechercher (CVE, vendor, produit, nom, description)..." maxlength="100"
+        [value]="search()" (input)="onSearch($event)" />
+
+    <select (change)="onSeverity($event)">
+        <option value="" [selected]="severity() === ''">Toutes sévérités</option>
+        @for (s of severities; track s) {
+        <option [value]="s" [selected]="severity() === s">{{ s }}</option>
+        }
+    </select>
+
+    <select (change)="onVendor($event)">
+        <option value="" [selected]="vendor() === ''">Tous vendors</option>
+        @for (v of vendors(); track v) {
+        <option [value]="v" [selected]="vendor() === v">{{ v }}</option>
+        }
+    </select>
+
+    <button class="btn" (click)="reset()">Réinitialiser</button>
+</section>
+
+@if (result(); as r) {
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>CVE</th>
+                <th>Vendor / Produit</th>
+                <th>Nom</th>
+                <th>Sévérité</th>
+                <th>CVSS</th>
+                <th>Vecteur</th>
+                <th>CWE</th>
+                <th>Ajoutée le</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (v of r.items; track v.id) {
+            <tr>
+                <td class="mono">{{ v.id }}</td>
+                <td>{{ v.vendor }}<br /><small>{{ v.product }}</small></td>
+                <td class="name" [title]="v.shortDescription">{{ v.vulnerabilityName }}</td>
+                <td>
+                    @if (v.severity) {
+                    <span [class]="'badge ' + v.severity.toLowerCase()">{{ v.severity }}</span>
+                    } @else {
+                    <span class="badge na">N/A</span>
+                    }
+                </td>
+                <td>{{ v.cvssScore ?? '—' }}</td>
+                <td>{{ v.vector ?? '—' }}</td>
+                <td>{{ v.cweMain ?? '—' }}</td>
+                <td>{{ v.dateAdded }}</td>
+            </tr>
+            } @empty {
+            <tr>
+                <td colspan="8" class="empty">Aucun résultat.</td>
+            </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="pager">
+        <span>{{ r.total }} résultat(s)</span>
+        <div>
+            <button class="btn" [disabled]="page() === 1" (click)="goTo(page() - 1)">Précédent</button>
+            <span class="page">Page {{ page() }} / {{ totalPages() }}</span>
+            <button class="btn" [disabled]="page() === totalPages()" (click)="goTo(page() + 1)">Suivant</button>
+        </div>
+    </div>
+</div>
+} @else if (error()) {
+<p class="error-box">{{ error() }}</p>
+} @else {
+<p>Chargement...</p>
+}
