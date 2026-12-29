@@ -1,0 +1,568 @@
+[
+  {
+    "task": "severity",
+    "title": "Gravité (CRITICAL ou non)",
+    "mainMetric": "PR-AUC",
+    "nSamples": 609,
+    "selectedModel": "Régression logistique",
+    "models": [
+      {
+        "modelName": "Baseline (classe majoritaire)",
+        "isBaseline": true,
+        "isSelected": false,
+        "metrics": {
+          "ROC-AUC": {
+            "mean": 0.5,
+            "std": 0.0
+          },
+          "PR-AUC": {
+            "mean": 0.3457,
+            "std": 0.0047
+          },
+          "Rappel": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "Précision": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "Exactitude équilibrée": {
+            "mean": 0.5,
+            "std": 0.0
+          },
+          "F1": {
+            "mean": 0.0,
+            "std": 0.0
+          }
+        }
+      },
+      {
+        "modelName": "Régression logistique",
+        "isBaseline": false,
+        "isSelected": true,
+        "metrics": {
+          "ROC-AUC": {
+            "mean": 0.8554,
+            "std": 0.0202
+          },
+          "PR-AUC": {
+            "mean": 0.7569,
+            "std": 0.061
+          },
+          "Rappel": {
+            "mean": 0.744,
+            "std": 0.0517
+          },
+          "Précision": {
+            "mean": 0.6601,
+            "std": 0.0674
+          },
+          "Exactitude équilibrée": {
+            "mean": 0.7668,
+            "std": 0.0262
+          },
+          "F1": {
+            "mean": 0.6958,
+            "std": 0.0326
+          }
+        }
+      },
+      {
+        "modelName": "SVM linéaire",
+        "isBaseline": false,
+        "isSelected": false,
+        "metrics": {
+          "ROC-AUC": {
+            "mean": 0.8537,
+            "std": 0.0201
+          },
+          "PR-AUC": {
+            "mean": 0.7555,
+            "std": 0.0595
+          },
+          "Rappel": {
+            "mean": 0.7381,
+            "std": 0.0678
+          },
+          "Précision": {
+            "mean": 0.6569,
+            "std": 0.0592
+          },
+          "Exactitude équilibrée": {
+            "mean": 0.7638,
+            "std": 0.0271
+          },
+          "F1": {
+            "mean": 0.6913,
+            "std": 0.0335
+          }
+        }
+      },
+      {
+        "modelName": "Naive Bayes (Complement)",
+        "isBaseline": false,
+        "isSelected": false,
+        "metrics": {
+          "ROC-AUC": {
+            "mean": 0.8457,
+            "std": 0.0363
+          },
+          "PR-AUC": {
+            "mean": 0.724,
+            "std": 0.0754
+          },
+          "Rappel": {
+            "mean": 0.8148,
+            "std": 0.0632
+          },
+          "Précision": {
+            "mean": 0.6313,
+            "std": 0.0572
+          },
+          "Exactitude équilibrée": {
+            "mean": 0.7802,
+            "std": 0.0409
+          },
+          "F1": {
+            "mean": 0.7099,
+            "std": 0.0508
+          }
+        }
+      },
+      {
+        "modelName": "Forêt aléatoire",
+        "isBaseline": false,
+        "isSelected": false,
+        "metrics": {
+          "ROC-AUC": {
+            "mean": 0.8535,
+            "std": 0.028
+          },
+          "PR-AUC": {
+            "mean": 0.7252,
+            "std": 0.0651
+          },
+          "Rappel": {
+            "mean": 0.6658,
+            "std": 0.086
+          },
+          "Précision": {
+            "mean": 0.6798,
+            "std": 0.0791
+          },
+          "Exactitude équilibrée": {
+            "mean": 0.7466,
+            "std": 0.0372
+          },
+          "F1": {
+            "mean": 0.6675,
+            "std": 0.0522
+          }
+        }
+      }
+    ],
+    "test": {
+      "Rappel": {
+        "value": 0.884,
+        "low": 0.778,
+        "high": 0.972
+      },
+      "Précision": {
+        "value": 0.514,
+        "low": 0.377,
+        "high": 0.645
+      },
+      "Exactitude équilibrée": {
+        "value": 0.717,
+        "low": 0.588,
+        "high": 0.827
+      },
+      "ROC-AUC": {
+        "value": 0.835,
+        "low": 0.719,
+        "high": 0.915
+      },
+      "PR-AUC": {
+        "value": 0.72,
+        "low": 0.557,
+        "high": 0.853
+      }
+    },
+    "temporal": {
+      "Rappel": {
+        "value": 0.889,
+        "low": 0.8,
+        "high": 0.969
+      },
+      "Précision": {
+        "value": 0.615,
+        "low": 0.513,
+        "high": 0.714
+      },
+      "Exactitude équilibrée": {
+        "value": 0.784,
+        "low": 0.725,
+        "high": 0.84
+      },
+      "ROC-AUC": {
+        "value": 0.891,
+        "low": 0.844,
+        "high": 0.937
+      },
+      "PR-AUC": {
+        "value": 0.844,
+        "low": 0.767,
+        "high": 0.909
+      }
+    },
+    "threshold": 0.36
+  },
+  {
+    "task": "vector",
+    "title": "Vecteur d'attaque (NETWORK / LOCAL)",
+    "mainMetric": "Exactitude équilibrée",
+    "nSamples": 600,
+    "selectedModel": "Naive Bayes (Complement)",
+    "models": [
+      {
+        "modelName": "Baseline (classe majoritaire)",
+        "isBaseline": true,
+        "isSelected": false,
+        "metrics": {
+          "ROC-AUC": {
+            "mean": 0.5,
+            "std": 0.0
+          },
+          "PR-AUC": {
+            "mean": 0.75,
+            "std": 0.0033
+          },
+          "Rappel": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "Précision": {
+            "mean": 0.75,
+            "std": 0.0033
+          },
+          "Exactitude équilibrée": {
+            "mean": 0.5,
+            "std": 0.0
+          },
+          "F1": {
+            "mean": 0.8572,
+            "std": 0.0022
+          }
+        }
+      },
+      {
+        "modelName": "Régression logistique",
+        "isBaseline": false,
+        "isSelected": false,
+        "metrics": {
+          "ROC-AUC": {
+            "mean": 0.9121,
+            "std": 0.0426
+          },
+          "PR-AUC": {
+            "mean": 0.9615,
+            "std": 0.0204
+          },
+          "Rappel": {
+            "mean": 0.9446,
+            "std": 0.0209
+          },
+          "Précision": {
+            "mean": 0.8947,
+            "std": 0.0434
+          },
+          "Exactitude équilibrée": {
+            "mean": 0.8012,
+            "std": 0.0796
+          },
+          "F1": {
+            "mean": 0.9182,
+            "std": 0.0243
+          }
+        }
+      },
+      {
+        "modelName": "SVM linéaire",
+        "isBaseline": false,
+        "isSelected": false,
+        "metrics": {
+          "ROC-AUC": {
+            "mean": 0.9131,
+            "std": 0.0443
+          },
+          "PR-AUC": {
+            "mean": 0.9635,
+            "std": 0.0192
+          },
+          "Rappel": {
+            "mean": 0.9418,
+            "std": 0.0199
+          },
+          "Précision": {
+            "mean": 0.8944,
+            "std": 0.0435
+          },
+          "Exactitude équilibrée": {
+            "mean": 0.7998,
+            "std": 0.0799
+          },
+          "F1": {
+            "mean": 0.9168,
+            "std": 0.0245
+          }
+        }
+      },
+      {
+        "modelName": "Naive Bayes (Complement)",
+        "isBaseline": false,
+        "isSelected": true,
+        "metrics": {
+          "ROC-AUC": {
+            "mean": 0.9041,
+            "std": 0.037
+          },
+          "PR-AUC": {
+            "mean": 0.9601,
+            "std": 0.0189
+          },
+          "Rappel": {
+            "mean": 0.8809,
+            "std": 0.0594
+          },
+          "Précision": {
+            "mean": 0.9138,
+            "std": 0.0298
+          },
+          "Exactitude équilibrée": {
+            "mean": 0.8155,
+            "std": 0.0554
+          },
+          "F1": {
+            "mean": 0.8962,
+            "std": 0.0387
+          }
+        }
+      },
+      {
+        "modelName": "Forêt aléatoire",
+        "isBaseline": false,
+        "isSelected": false,
+        "metrics": {
+          "ROC-AUC": {
+            "mean": 0.9063,
+            "std": 0.0201
+          },
+          "PR-AUC": {
+            "mean": 0.9631,
+            "std": 0.0103
+          },
+          "Rappel": {
+            "mean": 0.964,
+            "std": 0.0222
+          },
+          "Précision": {
+            "mean": 0.8825,
+            "std": 0.0444
+          },
+          "Exactitude équilibrée": {
+            "mean": 0.7859,
+            "std": 0.0899
+          },
+          "F1": {
+            "mean": 0.921,
+            "std": 0.0311
+          }
+        }
+      }
+    ],
+    "test": {
+      "Rappel": {
+        "value": 0.878,
+        "low": 0.761,
+        "high": 0.952
+      },
+      "Précision": {
+        "value": 0.919,
+        "low": 0.815,
+        "high": 0.982
+      },
+      "Exactitude équilibrée": {
+        "value": 0.822,
+        "low": 0.69,
+        "high": 0.916
+      },
+      "ROC-AUC": {
+        "value": 0.901,
+        "low": 0.799,
+        "high": 0.969
+      },
+      "PR-AUC": {
+        "value": 0.956,
+        "low": 0.885,
+        "high": 0.992
+      }
+    },
+    "temporal": {
+      "Rappel": {
+        "value": 0.884,
+        "low": 0.82,
+        "high": 0.943
+      },
+      "Précision": {
+        "value": 0.865,
+        "low": 0.798,
+        "high": 0.926
+      },
+      "Exactitude équilibrée": {
+        "value": 0.781,
+        "low": 0.695,
+        "high": 0.859
+      },
+      "ROC-AUC": {
+        "value": 0.875,
+        "low": 0.807,
+        "high": 0.934
+      },
+      "PR-AUC": {
+        "value": 0.929,
+        "low": 0.876,
+        "high": 0.972
+      }
+    },
+    "threshold": 0.5
+  },
+  {
+    "task": "cweFamily",
+    "title": "Familles de CWE (6 classes)",
+    "mainMetric": "F1 macro",
+    "nSamples": 512,
+    "selectedModel": "SVM linéaire",
+    "models": [
+      {
+        "modelName": "Baseline (classe majoritaire)",
+        "isBaseline": true,
+        "isSelected": false,
+        "metrics": {
+          "F1 macro": {
+            "mean": 0.0788,
+            "std": 0.0012
+          },
+          "Exactitude équilibrée": {
+            "mean": 0.1667,
+            "std": 0.0
+          },
+          "Exactitude": {
+            "mean": 0.3098,
+            "std": 0.006
+          }
+        }
+      },
+      {
+        "modelName": "Régression logistique",
+        "isBaseline": false,
+        "isSelected": false,
+        "metrics": {
+          "F1 macro": {
+            "mean": 0.56,
+            "std": 0.0695
+          },
+          "Exactitude équilibrée": {
+            "mean": 0.568,
+            "std": 0.0714
+          },
+          "Exactitude": {
+            "mean": 0.7122,
+            "std": 0.0479
+          }
+        }
+      },
+      {
+        "modelName": "SVM linéaire",
+        "isBaseline": false,
+        "isSelected": true,
+        "metrics": {
+          "F1 macro": {
+            "mean": 0.5623,
+            "std": 0.0589
+          },
+          "Exactitude équilibrée": {
+            "mean": 0.5709,
+            "std": 0.0606
+          },
+          "Exactitude": {
+            "mean": 0.7171,
+            "std": 0.034
+          }
+        }
+      },
+      {
+        "modelName": "Naive Bayes (Complement)",
+        "isBaseline": false,
+        "isSelected": false,
+        "metrics": {
+          "F1 macro": {
+            "mean": 0.5405,
+            "std": 0.0508
+          },
+          "Exactitude équilibrée": {
+            "mean": 0.544,
+            "std": 0.0437
+          },
+          "Exactitude": {
+            "mean": 0.7171,
+            "std": 0.0418
+          }
+        }
+      },
+      {
+        "modelName": "Forêt aléatoire",
+        "isBaseline": false,
+        "isSelected": false,
+        "metrics": {
+          "F1 macro": {
+            "mean": 0.5399,
+            "std": 0.0669
+          },
+          "Exactitude équilibrée": {
+            "mean": 0.5428,
+            "std": 0.0544
+          },
+          "Exactitude": {
+            "mean": 0.7146,
+            "std": 0.0412
+          }
+        }
+      }
+    ],
+    "test": {
+      "F1 macro": {
+        "value": 0.679,
+        "low": 0.51,
+        "high": 0.808
+      },
+      "Exactitude équilibrée": {
+        "value": 0.661,
+        "low": 0.527,
+        "high": 0.817
+      }
+    },
+    "temporal": {
+      "F1 macro": {
+        "value": 0.515,
+        "low": 0.438,
+        "high": 0.599
+      },
+      "Exactitude équilibrée": {
+        "value": 0.544,
+        "low": 0.471,
+        "high": 0.654
+      }
+    }
+  }
+]

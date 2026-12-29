@@ -1,0 +1,7 @@
+.venv/
+.venv-chat/
+.venv-mlops/
+__pycache__/
+*.py[cod]
+.env
+**/chroma_db/
